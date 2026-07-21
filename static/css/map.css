@@ -1,0 +1,139 @@
+/* Modern Map UI Styles */
+
+/* Custom Popups */
+.leaflet-popup-content-wrapper {
+    background: var(--bg-primary, #ffffff);
+    color: var(--text-color, #333);
+    border-radius: 14px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.2);
+    padding: 0;
+    overflow: hidden;
+    max-width: 320px;
+}
+
+.leaflet-popup-content {
+    margin: 0;
+    padding: 0;
+}
+
+.leaflet-popup-tip {
+    background: var(--bg-primary, #ffffff);
+}
+
+.custom-popup-container {
+    padding: 14px;
+    min-width: 220px;
+    max-width: 300px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.custom-popup-header {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color, #eee);
+}
+
+.custom-popup-header h3 {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dark-color, #2c3e50);
+}
+
+.custom-popup-body p {
+    margin: 6px 0;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.custom-popup-body strong {
+    color: var(--text-light, #7f8c8d);
+    font-weight: 600;
+}
+
+.custom-popup-price {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--success-color, #27ae60);
+    margin: 0;
+    text-align: right;
+}
+
+.custom-popup-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.custom-popup-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.custom-popup-btn.primary {
+    background: var(--primary-color, #3498db);
+    color: white;
+}
+
+.custom-popup-btn.primary:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+}
+
+.custom-popup-btn.secondary {
+    background: #f1f2f6;
+    color: #2f3542;
+}
+
+.custom-popup-btn.secondary:hover {
+    background: #dfe4ea;
+    transform: translateY(-2px);
+}
+
+/* Marker Hover Animation */
+/* Marker Hover Animation */
+.parkshare-slot-marker-icon,
+.leaflet-marker-icon {
+    transition: transform 0.26s cubic-bezier(0.2, 0.7, 0.2, 1.2), filter 0.26s ease;
+    transform-origin: center bottom;
+}
+
+.parkshare-slot-marker-icon:hover,
+.leaflet-marker-icon:hover,
+.leaflet-marker-icon.marker-hovered,
+.leaflet-marker-icon.marker-focused {
+    transform: scale(1.15) translateY(-3px);
+    filter: brightness(1.15) drop-shadow(0px 8px 12px rgba(0,0,0,0.4));
+    z-index: 1000 !important;
+}
+
+.leaflet-marker-icon.marker-focused {
+    animation: markerBounce 0.55s ease;
+}
+
+@keyframes markerBounce {
+    0% { transform: scale(1) translateY(0); }
+    35% { transform: scale(1.18) translateY(-7px); }
+    100% { transform: scale(1.12) translateY(-3px); }
+}
+
+.badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.bg-success { background: #e8f8f5; color: #27ae60; }
+.bg-warning { background: #fef9e7; color: #f39c12; }
+.bg-danger { background: #fdedec; color: #e74c3c; }

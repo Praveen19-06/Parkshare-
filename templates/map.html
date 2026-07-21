@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Book Parking - ParkShare+</title>
+	<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/map.css') }}">
+</head>
+<body>
+	<nav class="navbar">
+		<div class="container">
+			<a href="/" class="logo">🅿️ ParkShare+</a>
+			<div class="nav-links">
+				<a href="/dashboard">Dashboard</a>
+				<a href="/logout" class="btn-nav">Logout</a>
+			</div>
+		</div>
+	</nav>
+
+	<main class="book-parking-container">
+		<div id="map" class="map-full"></div>
+		<div class="parking-sidebar">
+			<div class="sidebar-header">
+				<h2>Available Parking</h2>
+				<button id="closeSidebar" class="close-btn">&times;</button>
+			</div>
+			<div id="parkingList" class="parking-list">
+				<div class="loading">Loading parking slots...</div>
+			</div>
+		</div>
+	</main>
+
+	<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+	<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+</body>
+</html>

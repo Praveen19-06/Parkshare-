@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Rent Parking - ParkShare+</title>
+	<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+	<nav class="navbar">
+		<div class="container">
+			<a href="/" class="logo">🅿️ ParkShare+</a>
+			<div class="nav-links">
+				<a href="/">Home</a>
+				<a href="/dashboard">Dashboard</a>
+				<a href="/profile">Profile</a>
+				<button id="themeToggle" class="theme-toggle" title="Toggle theme"><span class="theme-icon">🌙</span></button>
+				<a href="/logout" class="btn-logout">Logout</a>
+			</div>
+		</div>
+	</nav>
+
+	<main class="container page-transition" style="padding: 26px 20px;">
+		<div class="rent-container">
+			<section class="rent-form-section">
+				<h2>List Your Parking Space</h2>
+				<p class="history-subtitle">Provide details and select location on map.</p>
+
+				<form id="rentForm" class="rent-form">
+					<div class="form-row">
+						<div class="form-floating">
+							<input type="text" id="parkingName" placeholder=" " required>
+							<label for="parkingName">Parking Name</label>
+						</div>
+						<div class="form-floating">
+							<select id="parkingType" required>
+								<option value="">Select type</option>
+								<option value="Open Lot">Open Lot</option>
+								<option value="Covered">Covered</option>
+								<option value="Basement">Basement</option>
+								<option value="Street">Street</option>
+							</select>
+							<label for="parkingType">Parking Type</label>
+						</div>
+					</div>
+
+					<div class="form-floating">
+						<input type="text" id="apartmentName" placeholder=" ">
+						<label for="apartmentName">Apartment/Building Name (optional)</label>
+					</div>
+
+					<div class="form-floating">
+						<input type="text" id="address" placeholder=" " required>
+						<label for="address">Address</label>
+					</div>
+
+					<div class="form-row">
+						<div class="form-floating">
+							<input type="text" id="area" placeholder=" " required>
+							<label for="area">Area</label>
+						</div>
+						<div class="form-floating">
+							<input type="text" id="city" value="Chennai" placeholder=" " required>
+							<label for="city">City</label>
+						</div>
+					</div>
+
+					<button type="button" id="locateAddressBtn" class="btn btn-secondary" style="margin: 4px 0 12px;">Locate Address on Map</button>
+
+					<div class="form-row">
+						<div class="form-floating">
+							<input type="number" id="price" min="1" step="0.5" placeholder=" " required>
+							<label for="price">Price Per Hour (₹)</label>
+						</div>
+						<div class="form-floating">
+							<input type="text" id="availableFrom" placeholder=" " required>
+							<label for="availableFrom">Available From</label>
+							<small id="availableFromDisplay" class="history-subtitle"></small>
+						</div>
+						<div class="form-floating">
+							<input type="text" id="availableTo" placeholder=" " required>
+							<label for="availableTo">Available To</label>
+							<small id="availableToDisplay" class="history-subtitle"></small>
+						</div>
+					</div>
+
+					<input type="hidden" id="latitude">
+					<input type="hidden" id="longitude">
+
+					<div class="dashboard-card" style="padding: 12px; margin-top: 12px;">
+						<p><strong>Selected Lat:</strong> <span id="latDisplay">Not selected</span></p>
+						<p><strong>Selected Lng:</strong> <span id="lngDisplay">Not selected</span></p>
+						<p id="geoStatus" class="history-subtitle">Type address and click "Locate Address on Map", or click map to select manually</p>
+					</div>
+
+					<div id="errorMessage" class="error-message" style="display:none;"></div>
+					<div id="successMessage" class="success-message" style="display:none;"></div>
+
+					<button type="submit" class="btn btn-primary btn-full">List Parking Space</button>
+				</form>
+			</section>
+
+			<section>
+				<div id="map" class="map-full" style="height: 560px; border-radius: 12px;"></div>
+			</section>
+		</div>
+	</main>
+
+	<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+	<script src="{{ url_for('static', filename='js/rent.js') }}"></script>
+	<script src="{{ url_for('static', filename='js/theme-switcher.js') }}"></script>
+</body>
+</html>
