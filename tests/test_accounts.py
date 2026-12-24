@@ -34,7 +34,7 @@ def test_sign_up_welcomes_once_and_stays_signed_in(app):
 def test_sign_up_refuses_bad_details(app):
     client = app.test_client()
     assert "8 characters" in sign_up(client, "short@example.com", "short").text
-    assert "already has an account" in sign_up(client, "asha@example.com").text
+    assert "already has an account" in sign_up(client, "praveen@example.com").text
     assert "email address like" in sign_up(client, "nonsense").text
 
 

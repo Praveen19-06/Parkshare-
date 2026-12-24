@@ -51,6 +51,6 @@ def token(client):
         return session["csrf_token"]
 
 
-def log_in(client, email="asha@example.com", password="parkshare-demo"):
+def log_in(client, email="praveen@example.com", password="parkshare-demo"):
     client.post("/login", data={"csrf_token": token(client), "email": email, "password": password})
     return token(client)

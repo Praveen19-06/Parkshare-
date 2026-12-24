@@ -85,14 +85,14 @@ def test_listing_a_space_and_only_editing_your_own(app):
 
 def test_login_needs_the_password_and_forms_need_a_token(app):
     client = app.test_client()
-    data = {"csrf_token": token(client), "email": "asha@example.com", "password": "wrong"}
+    data = {"csrf_token": token(client), "email": "praveen@example.com", "password": "wrong"}
     assert "match" in client.post("/login", data=data).text
-    assert client.post("/login", data={"email": "asha@example.com", "password": "parkshare-demo"}).status_code == 400
+    assert client.post("/login", data={"email": "praveen@example.com", "password": "parkshare-demo"}).status_code == 400
 
 
 def test_login_does_not_redirect_to_other_sites(app):
     client = app.test_client()
-    reply = client.post("/login", data={"csrf_token": token(client), "email": "asha@example.com",
+    reply = client.post("/login", data={"csrf_token": token(client), "email": "praveen@example.com",
                                         "password": "parkshare-demo", "next": "//evil.example"})
     assert reply.location == "/account"
 

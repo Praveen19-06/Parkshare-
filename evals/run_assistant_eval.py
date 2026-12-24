@@ -49,7 +49,7 @@ if __name__ == "__main__":
     app, log, passed, total = create_app(), [], 0, 0
     with app.app_context():
         count = lambda: db.row("SELECT COUNT(*) AS n FROM bookings")["n"]
-        user, at_first = db.row("SELECT user_id FROM users WHERE email = 'asha@example.com'"), count()
+        user, at_first = db.row("SELECT user_id FROM users WHERE email = 'praveen@example.com'"), count()
         for conversation in json.loads((ROOT / "evals/conversations.json").read_text(encoding="utf-8")):
             print(f"\n{conversation['name']}")
             history, filters, shown = [], None, []

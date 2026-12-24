@@ -70,7 +70,7 @@ def main():
     if has_people:
         print("Tables are ready. Your existing data was kept.")
         return
-    print(f"Ready. Log in as asha@example.com with the password {DEMO_PASSWORD}")
+    print(f"Ready. Log in as praveen@example.com with the password {DEMO_PASSWORD}")
 
 
 def run_file(cur, path):
@@ -96,13 +96,13 @@ def describe_samples(cur):
 def seed(cur):
     rng = random.Random(7)
     password = generate_password_hash(DEMO_PASSWORD)
-    people = [("Asha", "asha@example.com"), ("Bala", "bala@example.com"), ("Charu", "charu@example.com"), ("Dev", "dev@example.com")]
+    people = [("Praveen", "praveen@example.com"), ("Bala", "bala@example.com"), ("Charu", "charu@example.com"), ("Dev", "dev@example.com")]
     ids = []
     for i, (person, email) in enumerate(people):
         cur.execute("INSERT INTO users (name, email, phone, password_hash) VALUES (%s, %s, %s, %s)",
                     (person, email, f"00000 0000{i}", password))
         ids.append(cur.lastrowid)
-    asha, owners = ids[0], ids[1:]
+    praveen, owners = ids[0], ids[1:]
 
     space_rows = []
     for area, (lat, lng, _) in AREAS.items():
@@ -139,12 +139,12 @@ def seed(cur):
             old = add_booking(space_id, rng.choice(drivers[1:] or drivers), today - timedelta(days=5 + k * 3, hours=-11), 2, price, vehicle)
             cur.execute("INSERT INTO ratings (booking_id, space_id, stars, comment) VALUES (%s, %s, %s, %s)",
                         (old, space_id, rng.choice([3, 4, 4, 5, 5]), rng.choice([None, "Easy to find.", "Tight turn at the gate.", "Owner answered quickly."])))
-    # Asha has something in every section of her pages
+    # Praveen has something in every section of the account pages
     first = space_rows[0]
-    add_booking(first[0], asha, today + timedelta(days=5, hours=18), 3, first[1][6], first[1][8])
-    add_booking(space_rows[4][0], asha, today - timedelta(days=2, hours=-10), 2, space_rows[4][1][6], space_rows[4][1][8])
-    cur.execute("UPDATE spaces SET owner_id = %s WHERE space_id = %s", (asha, space_rows[7][0]))
-    cur.execute("DELETE FROM bookings WHERE space_id = %s AND user_id = %s", (space_rows[7][0], asha))
+    add_booking(first[0], praveen, today + timedelta(days=5, hours=18), 3, first[1][6], first[1][8])
+    add_booking(space_rows[4][0], praveen, today - timedelta(days=2, hours=-10), 2, space_rows[4][1][6], space_rows[4][1][8])
+    cur.execute("UPDATE spaces SET owner_id = %s WHERE space_id = %s", (praveen, space_rows[7][0]))
+    cur.execute("DELETE FROM bookings WHERE space_id = %s AND user_id = %s", (space_rows[7][0], praveen))
 
 
 if __name__ == "__main__":

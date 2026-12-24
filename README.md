@@ -120,12 +120,4 @@ Cancelling is free up to 2 hours before arrival, and refunds half after that. If
 pytest                           # uses its own database, <DB_NAME>_test
 ```
 
-## Limits
-
-- Live payments haven't been tried. The payment code is tested against a stand-in, not Razorpay itself.
-- Owners aren't paid automatically. The earnings page shows what they are owed.
-- Email addresses aren't verified.
-- Rate limits are kept in memory, so they work for one server process.
-- Distances are straight lines, not driving distances.
-
 Map data © OpenStreetMap contributors. Uses Leaflet and the Overpass typeface; licences are in `parkshare/static/vendor`.
