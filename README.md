@@ -2,11 +2,11 @@
 
 Rent out your empty parking space, or book someone else's, by the hour, in Chennai. Flask, MySQL, plain JavaScript and a language model with tools.
 
-![Home page](docs/home.jpg)
+![Home page](docs/home-page.jpg)
 
 | Search | Booking pass |
 |---|---|
-| ![Search with a map](docs/find.jpg) | ![Pass with a QR code](docs/pass.jpg) |
+| ![Search with a map](docs/find-page.jpg) | ![Pass with a QR code](docs/pass-page.jpg) |
 
 **Drivers** search by place, time, price, distance and features, on a list and a map, then book, pay, and get a QR pass. **Owners** list a space with photos, hours and prices, and see bookings and earnings. **Admins** handle help requests, listings and coupons.
 
