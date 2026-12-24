@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, photo, rating, heart with context %}
+{% block title %}{{ s.title }} | ParkShare+{% endblock %}
+{% block main %}
+{% set mine = current_user and current_user.user_id == s.owner_id %}
+<div class="heading"><div><h1>{{ s.title }}</h1><p class="quiet">{{ s.address }}{% if s.pincode %}, {{ s.pincode }}{% endif %}</p><p class="quiet">{{ rating(s) }}</p></div>{% if current_user and not mine %}{{ heart(s.space_id, is_favourite) }}{% endif %}</div>
+<div class="gallery {{ 'none' if not photos else 'one' if photos|length == 1 }}">
+  {% for p in photos %}<button type="button" class="photo" data-full="{{ url_for('routes.photo', name=p.filename) }}" aria-label="Photo {{ loop.index }}, larger">{{ photo(p.filename, s.title, s.parking_type) }}</button>{% else %}<div class="photo">{{ photo(none, s.title, s.parking_type) }}</div>{% endfor %}
+</div>
+<dialog id="viewer"><img alt="{{ s.title }}"></dialog>
+<div class="detail">
+  <div class="stackgap">
+    <section class="card"><h2>About this space</h2>
+      <p>{{ s.description or 'The owner hasn\'t added a description.' }}</p>
+      {% if features %}<div class="tags" style="margin:1rem 0">{% for f in features %}<span class="tag info">{{ feature_labels[f] }}</span>{% endfor %}</div>{% endif %}
+      <dl class="facts" style="margin-top:1.25rem">
+        <div><dt>Type</dt><dd>{{ type_labels[s.parking_type] }}, {{ 'indoor' if s.indoor else 'outdoor' }}</dd></div>
+        <div><dt>Fits</dt><dd>{{ {'bike': 'Two-wheelers only', 'car': 'Up to a car', 'suv': 'Up to an SUV'}[s.largest_vehicle] }}</dd></div>
+        <div><dt>Bays</dt><dd>{{ s.capacity }}</dd></div>
+        <div><dt>Open</dt><dd>{% if s.open_minute == 0 and s.close_minute == 1440 %}24 hours{% else %}{{ s.open_minute|minute }} to {{ s.close_minute|minute }}{% endif %}</dd></div>
+        <div><dt>Days</dt><dd>{% if s.open_days == 127 %}Every day{% else %}{% for d in ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun') if (s.open_days // 2 ** loop.index0) % 2 %}{{ d }} {% endfor %}{% endif %}</dd></div>
+        {% if s.max_height_cm %}<div><dt>Height limit</dt><dd>{{ s.max_height_cm }} cm</dd></div>{% endif %}
+        {% if s.max_length_cm %}<div><dt>Length limit</dt><dd>{{ s.max_length_cm }} cm</dd></div>{% endif %}
+        <div><dt>Stay</dt><dd>{{ s.min_minutes }} min to {{ s.max_hours }} hours</dd></div>
+        {% if s.notice_minutes %}<div><dt>Notice needed</dt><dd>{{ (s.notice_minutes / 60)|round(1) }} hours</dd></div>{% endif %}
+      </dl></section>
+    <section class="card"><h2>Availability</h2>
+      <div class="cal">{% for c in calendar %}{% set iso = c.day.isoformat() %}{% if c.state in ('free', 'busy') %}<a class="{{ c.state }}" href="?start={{ iso }}T{{ filters.start[11:] }}&end={{ iso }}T{{ filters.end[11:] }}&vehicle={{ filters.vehicle }}" {% if filters.start[:10] == iso %}aria-current="date"{% endif %}>{% else %}<span class="{{ c.state }}">{% endif %}{{ c.day.strftime('%a') }}<b>{{ c.day.day }}</b>{{ {'free': 'Free', 'busy': 'Part full', 'full': 'Full', 'closed': 'Closed'}[c.state] }}{{ '</a>'|safe if c.state in ('free', 'busy') else '</span>'|safe }}{% endfor %}</div>
+      <div id="strip" style="margin-top:1.25rem" data-opens="{{ s.open_minute }}" data-closes="{{ s.close_minute }}"></div>
+      <div class="key"><span><i></i>Free</span><span><i class="yours"></i>Your time</span><span><i class="full"></i>Full</span><span><i class="closed"></i>Closed</span></div></section>
+    <section class="card"><div class="heading"><h2>Location</h2><a href="https://www.google.com/maps/dir/?api=1&destination={{ s.latitude }},{{ s.longitude }}" target="_blank" rel="noopener">Directions</a></div>
+      <div id="map" class="map short" data-lat="{{ s.latitude }}" data-lng="{{ s.longitude }}" aria-label="Map"></div></section>
+    <section class="card"><h2>Reviews</h2>
+      {% if reviews %}<p>{{ rating(s) }}</p><ul class="reviews">{% for r in reviews %}<li>{{ icon('star', 'star') }} <strong>{{ r.stars }}/5</strong> <span class="quiet">{{ r.name.split()[0] }}</span>{% if r.comment %}<br>{{ r.comment }}{% endif %}</li>{% endfor %}</ul>
+      {% else %}<p class="quiet">No reviews yet. Drivers can review a space after they've parked.</p>{% endif %}</section>
+    <section class="card"><h2>Owner</h2><div class="person"><span class="face" aria-hidden="true">{{ s.owner_name[0]|upper }}</span><div><strong>{{ s.owner_name }}</strong><br><span class="quiet">Member since {{ s.owner_since.strftime('%B %Y') }}. Their phone number is shared once you book.</span></div></div></section>
+    <section class="card"><h2>Cancellation</h2><p>Free up to {{ policy.FREE_CANCEL_HOURS }} hours before you arrive. After that, {{ policy.LATE_REFUND_PERCENT }}% of an online payment is refunded until your booking starts. If the owner cancels, you get everything back.</p></section>
+  </div>
+  <form class="card panel" id="quote" action="{{ url_for('trips.book', space_id=s.space_id) }}" data-quote="{{ url_for('routes.api_quote', space_id=s.space_id) }}">
+    <p style="margin:0"><b style="font-size:1.6rem;font-weight:800">{{ s.price_per_hour|rupees }}</b> an hour{% if s.price_per_day %}<br><span class="quiet">{{ s.price_per_day|rupees }} a day at most</span>{% endif %}{% if s.price_overnight %}<br><span class="quiet">{{ s.price_overnight|rupees }} overnight, 8 pm to 9 am</span>{% endif %}{% if s.extra_fee %}<br><span class="quiet">{{ s.extra_fee|rupees }} entry charge per booking</span>{% endif %}</p>
+    <label>Arrive<input type="datetime-local" name="start" step="1800" value="{{ filters.start }}" required></label>
+    <label>Leave<input type="datetime-local" name="end" step="1800" value="{{ filters.end }}" required></label>
+    <label>Vehicle<select name="vehicle">{% for v, label in vehicle_labels.items() %}<option value="{{ v }}" {{ 'selected' if v == filters.vehicle }}>{{ label }}</option>{% endfor %}</select></label>
+    <div data-breakdown aria-live="polite"></div>
+    {% if mine %}<a class="button" href="{{ url_for('owner.edit_space', space_id=s.space_id) }}">Edit your space</a>
+    {% else %}<button class="button wide">Book now</button><p class="quiet small">You won't be charged yet.</p>{% endif %}
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/strip.js') }}"></script>
+<script src="{{ url_for('static', filename='js/quote.js') }}"></script>
+<script src="{{ url_for('static', filename='js/space.js') }}"></script>
+{% endblock %}

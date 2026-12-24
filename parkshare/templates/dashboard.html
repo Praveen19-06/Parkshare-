@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, daybox, status_tag, photo, lot with context %}
+{% block title %}Your account | ParkShare+{% endblock %}
+{% block main %}
+{% set first_name = current_user.name.split()[0] %}
+{% if welcome %}<div class="welcome" aria-hidden="true"><span class="sign">P</span><p>{{ 'Welcome' if welcome == 'new' else 'Welcome back' }}, {{ first_name }}</p></div>{% endif %}
+<div class="heading"><div><h1>Hello, {{ first_name }}</h1><p class="quiet">What would you like to do?</p></div></div>
+<div class="choices">
+  <a class="choice book" href="{{ url_for('routes.find') }}">{{ lot(2, 'P', '#6c99dc', '#0c3f8a', '#fff', '#1253b0') }}
+    <h2>Find your parking space</h2><p>Discover convenient, secure and affordable parking spaces around you.</p><span class="go">Explore parking {{ icon('arrow') }}</span></a>
+  <a class="choice rent" href="{{ url_for('owner.edit_space') }}">{{ lot(4, '₹', '#b98f00', '#d9a900', '#10151c', '#f6c417') }}
+    <h2>Earn from your empty parking space</h2><p>List your unused parking space and earn money whenever someone books it.</p><span class="go">List your space {{ icon('arrow') }}</span></a>
+</div>
+<div class="columns">
+  <div class="stackgap">
+    <section class="card"><div class="heading"><h2>Upcoming bookings</h2><a href="{{ url_for('trips.bookings') }}">All bookings</a></div>
+      {% for b in upcoming %}<a class="trip" href="{{ url_for('trips.show', booking_id=b.booking_id) }}">{{ daybox(b.starts_at) }}<span><strong>{{ b.title }}</strong><br><span class="quiet">{{ b.starts_at|clock }} to {{ b.ends_at|clock }}, {{ b.area }}</span></span>{{ status_tag(b, at) }}</a>
+      {% else %}<p class="quiet">Nothing booked yet. When you book a space, its pass and directions will be here.</p>{% endfor %}</section>
+    <section class="card"><h2>Recent activity</h2>
+      {% for b in recent %}<a class="trip" href="{{ url_for('trips.show', booking_id=b.booking_id) }}">{{ daybox(b.starts_at) }}<span><strong>{{ b.title }}</strong><br><span class="quiet">{{ b.total_price|rupees }}, {{ b.area }}</span></span>{{ status_tag(b, at) }}</a>
+      {% else %}<p class="quiet">Your finished and cancelled bookings will show here.</p>{% endfor %}</section>
+    <section class="card"><div class="heading"><h2>Favourite spaces</h2>{% if favourites %}<a href="{{ url_for('account.favourites') }}">All favourites</a>{% endif %}</div>
+      <ul class="rows">{% for s in favourites %}<li><a class="row" href="{{ url_for('routes.space', space_id=s.space_id) }}"><strong>{{ s.title }}</strong><br><span class="quiet">{{ s.price_per_hour|rupees }} an hour, {{ s.area }}</span></a><a class="button plain tiny" href="{{ url_for('trips.book', space_id=s.space_id) }}">Book</a></li>
+      {% else %}<li class="quiet">Tap the heart on a space to keep it here.</li>{% endfor %}</ul></section>
+  </div>
+  <div class="stackgap">
+    {% if hosting.listings %}<section class="card"><h2>Your spaces</h2><p>{{ hosting.listings }} listed, with {{ hosting.guests }} upcoming {{ 'booking' if hosting.guests == 1 else 'bookings' }}.</p><p class="actions"><a class="button plain tiny" href="{{ url_for('owner.my_spaces') }}">Manage</a><a class="button plain tiny" href="{{ url_for('owner.earnings') }}">Earnings</a></p></section>{% endif %}
+    <section class="card"><h2>Recent searches</h2><ul class="rows">{% for s in searches %}<li><a class="row" href="{{ url_for('routes.find') }}?{{ s.params }}"><strong>{{ s.label }}</strong></a>{{ icon('arrow') }}</li>{% else %}<li class="quiet">Places you search for will show here.</li>{% endfor %}</ul></section>
+    <section class="card"><div class="heading"><h2>Notifications</h2><a href="{{ url_for('account.notifications') }}">See all</a></div>
+      <ul class="rows">{% for n in news %}<li><a class="row" href="{{ n.link or url_for('account.notifications') }}"><strong>{{ n.title }}</strong><br><span class="quiet">{{ n.body }}</span></a></li>{% else %}<li class="quiet">You're all caught up.</li>{% endfor %}</ul></section>
+    <section class="card"><div class="person"><span class="face" aria-hidden="true">{{ current_user.name[0]|upper }}</span><div><strong>{{ current_user.name }}</strong><br><span class="quiet">{{ current_user.phone or 'Add a phone number so owners can reach you' }}</span></div></div><p style="margin-top:.9rem"><a class="button plain tiny" href="{{ url_for('account.profile') }}">Edit profile</a></p></section>
+  </div>
+</div>
+{% endblock %}

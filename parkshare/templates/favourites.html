@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, photo, rating, heart with context %}
+{% block title %}Favourites | ParkShare+{% endblock %}
+{% block main %}
+<div class="heading"><h1>Favourites</h1></div>
+{% if not found %}<div class="card empty">{{ icon('heart') }}<h2>No favourites yet</h2><p>Tap the heart on a space to find it again quickly.</p><a class="button" href="{{ url_for('routes.find') }}">Find parking</a></div>{% endif %}
+<div class="grid">{% for s in found %}<article class="card tile"><div class="photo">{{ photo(s.photo, s.title, s.parking_type) }}</div><div class="in"><div class="between"><h2><a href="{{ url_for('routes.space', space_id=s.space_id) }}">{{ s.title }}</a></h2>{{ heart(s.space_id, true) }}</div><p class="meta"><span>{{ s.price_per_hour|rupees }} an hour</span><span>{{ s.area }}</span><span>{{ rating(s) }}</span></p>{% if s.is_active %}<a class="button tiny" href="{{ url_for('trips.book', space_id=s.space_id) }}">Book</a>{% else %}<span class="tag wait">Paused by the owner</span>{% endif %}</div></article>{% endfor %}</div>
+{% endblock %}

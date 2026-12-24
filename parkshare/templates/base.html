@@ -1,0 +1,53 @@
+{% from 'macros.html' import csrf, icon with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}ParkShare+{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body data-user="{{ current_user.user_id if current_user else '' }}">
+  <a class="skip" href="#main">Skip to content</a>
+  {% macro nav(href, label, count=0) %}<a href="{{ href }}" {% if request.path == href %}aria-current="page"{% endif %}>{{ label }}{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>{% endmacro %}
+  {% macro account_links() %}{{ nav('/account', 'Overview') }}{{ nav('/bookings', 'Bookings') }}{{ nav('/my-spaces', 'Listings') }}{{ nav('/rentals', 'Rentals') }}{{ nav('/earnings', 'Earnings') }}{{ nav('/favourites', 'Favourites') }}{{ nav('/notifications', 'Notifications', unread) }}{{ nav('/profile', 'Profile') }}{% endmacro %}
+  <header class="site-head"><div class="in">
+    <a class="logo" href="/"><span class="sign" aria-hidden="true">P</span>ParkShare+</a>
+    <button class="round menu-button" type="button" data-menu aria-label="Menu" aria-expanded="false" aria-controls="site-menu">{{ icon('filter') }}</button>
+    <div class="site-menu" id="site-menu">
+      <nav aria-label="Main">{{ nav('/find', 'Find parking') }}{{ nav('/my-spaces/new', 'List your space') }}<a href="/#how">How it works</a>{% if current_user %}{{ nav('/help', 'Help') }}{% else %}<a href="/#questions">Questions</a>{% endif %}</nav>
+      <div class="mine">
+      {% if current_user %}
+        {{ nav('/bookings', 'My bookings') }}
+        <details class="account"><summary><span class="face" aria-hidden="true">{{ current_user.name[0]|upper }}</span>{{ current_user.name.split()[0] }}{% if unread %}<span class="count" title="Unread notifications">{{ unread }}</span>{% endif %}</summary>
+          <div class="account-links">{{ account_links() }}{% if current_user.role == 'admin' %}{{ nav('/admin', 'Admin') }}{% endif %}
+            <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button>Log out</button></form></div></details>
+      {% else %}
+        {% set back = request.full_path if request.path not in ('/', '/login', '/signup', '/forgot-password') else none %}
+        <a href="{{ url_for('auth.login', next=back) }}">Log in</a><a class="button tiny" href="{{ url_for('auth.signup', next=back) }}">Sign up</a>
+      {% endif %}
+      </div>
+    </div>
+  </div></header>
+  {% block body %}
+  {% if current_user and request.path.startswith(('/account', '/bookings', '/my-spaces', '/rentals', '/earnings', '/favourites', '/notifications', '/profile')) %}<nav class="subnav" aria-label="Your account"><div class="in">{{ account_links() }}</div></nav>{% endif %}
+  <main id="main" class="{% block width %}{% endblock %}">
+    {% for kind, message in get_flashed_messages(with_categories=true) %}<p class="notice {{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">{{ message }}</p>{% endfor %}
+    {% block main %}{% endblock %}
+  </main>
+  {% endblock %}
+  <footer class="site-foot"><div class="in">
+    <div><a class="logo" href="/"><span class="sign" aria-hidden="true">P</span>ParkShare+</a><p class="quiet">Private parking in Chennai, by the hour.</p></div>
+    <nav aria-label="For drivers"><strong>Drivers</strong><a href="/find">Find parking</a><a href="/bookings">My bookings</a><a href="/favourites">Favourites</a></nav>
+    <nav aria-label="For owners"><strong>Owners</strong><a href="/my-spaces/new">List your space</a><a href="/my-spaces">My listings</a><a href="/earnings">Earnings</a></nav>
+    <nav aria-label="Help"><strong>Help</strong><a href="/#how">How it works</a><a href="/#questions">Common questions</a><a href="/help">Contact us</a></nav>
+    <p class="small quiet last"><span>All listings are made-up samples. Map data © OpenStreetMap contributors.</span><button type="button" class="link" data-theme-toggle><span>Dark mode</span></button></p>
+  </div></footer>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

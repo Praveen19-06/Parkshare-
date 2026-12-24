@@ -1,0 +1,14 @@
+{% extends "gate.html" %}
+{% from 'macros.html' import csrf, password with context %}
+{% block title %}Create an account | ParkShare+{% endblock %}
+{% block form %}
+<h1>Create an account</h1>
+<p class="quiet">One account to book spaces and rent out your own. Have one? <a href="{{ url_for('auth.login', next=next) }}">Log in</a></p>
+<form method="post" class="stack" data-busy="Creating your account">
+  {{ csrf() }}<input type="hidden" name="next" value="{{ next }}">
+  <label>Name<input name="name" autocomplete="name" maxlength="80" value="{{ request.form.name or '' }}" required autofocus></label>
+  <label>Email<input type="email" name="email" autocomplete="email" maxlength="190" value="{{ request.form.email or '' }}" required></label>
+  {{ password('password', 'Password (8 characters or more)', 'new-password', 8) }}
+  <button class="button wide">Create account</button>
+</form>
+{% endblock %}

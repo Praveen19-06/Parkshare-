@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf, times, choices, icon with context %}
+{% set heading = 'Edit your space' if editing else 'List your space' %}
+{% block title %}{{ heading }} | ParkShare+{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block main %}
+<div class="heading"><h1>{{ heading }}</h1></div>
+<form method="post" id="listing" class="card" data-steps data-send data-photo-limit="{{ max_photos - photos|length }}" {% if editing %}data-space="{{ s.space_id }}"{% endif %}>{{ csrf() }}
+  <section class="step" data-title="Location"><h2>Where is it?</h2>
+    <label>Address<input name="address" value="{{ s.address or '' }}" minlength="5" maxlength="255" placeholder="12, 2nd Main Road, Adyar" autocomplete="street-address" required></label>
+    <div class="pair keep"><label>City<input value="Chennai" readonly></label><label>PIN code<input name="pincode" value="{{ s.pincode or '' }}" inputmode="numeric" pattern="[1-9][0-9]{5}" title="6 digits" maxlength="6" required></label></div>
+    <div><p class="label" style="margin:0">Pin <span class="quiet">Click the map where drivers should turn in.</span></p><p style="margin:.5rem 0"><button type="button" class="button plain tiny" id="find-address">{{ icon('search') }}Find the address on the map</button> <span id="pin-status" role="status" class="small"></span></p><div id="map" class="map short" aria-label="Choose the location"></div></div>
+    <div class="pair keep"><label>Latitude<input name="lat" id="lat" inputmode="decimal" value="{{ s.latitude or '' }}" required></label><label>Longitude<input name="lng" id="lng" inputmode="decimal" value="{{ s.longitude or '' }}" required></label></div></section>
+  <section class="step" data-title="Details"><h2>What's it like?</h2>
+    <label>Name<input name="title" value="{{ s.title or '' }}" minlength="3" maxlength="100" placeholder="House driveway, 2nd Main Road" required></label>
+    <label>Description<textarea name="description" minlength="20" maxlength="1500" rows="4" placeholder="How to get in, how wide it is, what's nearby" required>{{ s.description or '' }}</textarea></label>
+    <div class="trio"><label>Type{{ choices('parking_type', s.parking_type, type_labels.items()) }}</label><label>Largest vehicle{{ choices('largest_vehicle', s.largest_vehicle, vehicle_labels.items()) }}</label><label>Bays<input type="number" name="capacity" min="1" max="200" value="{{ s.capacity or 1 }}" required></label></div>
+    <div class="pair"><label>Height limit in cm <span class="quiet">(optional)</span><input type="number" name="max_height_cm" min="100" max="600" value="{{ s.max_height_cm or '' }}"></label><label>Length limit in cm <span class="quiet">(optional)</span><input type="number" name="max_length_cm" min="100" max="1500" value="{{ s.max_length_cm or '' }}"></label></div>
+    <fieldset><legend>It has</legend><div class="ticks-row"><label class="tick"><input type="checkbox" name="indoor" {{ 'checked' if s.indoor }}><span>Indoor</span></label>{% for f, label in feature_labels.items() if f != 'always_open' %}<label class="tick"><input type="checkbox" name="{{ f }}" {{ 'checked' if s[f] }}><span>{{ label }}</span></label>{% endfor %}</div></fieldset>
+    <label>Note for drivers who book <span class="quiet">(optional)</span><textarea name="notes" maxlength="400" rows="2" placeholder="Gate code, which bay, who to ask for">{{ s.notes or '' }}</textarea></label></section>
+  <section class="step" data-title="Photos"><h2>Add photos</h2><p class="quiet">Up to {{ max_photos }}. Show the entrance and the bay. You can skip this and add them later.</p>
+    <label class="drop" id="drop">{{ icon('camera') }}<strong>Choose photos or drop them here</strong><span class="quiet small">JPG, PNG or WebP, up to 8 MB each</span><input type="file" id="photos" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <p id="photo-status" role="alert"></p><div class="uploads" id="uploads">{% for p in photos %}<figure data-photo="{{ p.photo_id }}"><img src="{{ url_for('routes.photo', name=p.filename) }}" alt="Photo {{ loop.index }}"><button type="button" class="round" aria-label="Remove photo">{{ icon('close') }}</button></figure>{% endfor %}</div></section>
+  <section class="step" data-title="Availability"><h2>When can people park?</h2>
+    <fieldset><legend>Open on</legend><div class="ticks-row">{% for d in ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun') %}<label class="tick"><input type="checkbox" name="open_days" value="{{ loop.index0 }}" {{ 'checked' if (s.open_days // 2 ** loop.index0) % 2 }}><span>{{ d }}</span></label>{% endfor %}</div></fieldset>
+    <div class="pair keep"><label>Opens{{ times('open_minute', s.open_minute) }}</label><label>Closes{{ times('close_minute', s.close_minute, 30) }}</label></div>
+    <p class="quiet">Midnight to midnight, every day, shows as open 24/7.</p>
+    <div class="trio"><label>Shortest stay{{ choices('min_minutes', s.min_minutes, ((30, '30 minutes'), (60, '1 hour'), (120, '2 hours'), (240, '4 hours'), (480, '8 hours'))) }}</label><label>Longest stay{{ choices('max_hours', s.max_hours, ((2, '2 hours'), (4, '4 hours'), (8, '8 hours'), (12, '12 hours'), (24, '1 day'), (72, '3 days'))) }}</label><label>Notice you need{{ choices('notice_minutes', s.notice_minutes, ((0, 'None'), (60, '1 hour'), (180, '3 hours'), (720, '12 hours'), (1440, '1 day'))) }}</label></div>
+    <div><label>Closed on these dates <span class="quiet">(optional)</span><input name="closed_days" id="closed_days" value="{{ s.closed_days or '' }}" placeholder="2026-01-14, 2026-01-15"></label><div class="actions" id="closed-tools" style="margin-top:.6rem"></div></div></section>
+  <section class="step" data-title="Pricing"><h2>What will you charge?</h2>
+    <div class="pair"><label>Price per hour (₹)<input type="number" name="price_per_hour" min="1" max="1000" step="any" value="{{ s.price_per_hour or '' }}" required></label><label>Most for one day (₹) <span class="quiet">(optional)</span><input type="number" name="price_per_day" min="1" max="10000" step="any" value="{{ s.price_per_day or '' }}"></label></div>
+    <div class="pair"><label>Overnight, 8 pm to 9 am (₹) <span class="quiet">(optional)</span><input type="number" name="price_overnight" min="1" max="10000" step="any" value="{{ s.price_overnight or '' }}"></label><label>Entry charge per booking (₹) <span class="quiet">(optional)</span><input type="number" name="extra_fee" min="0" max="1000" step="any" value="{{ s.extra_fee or '' }}"></label></div>
+    <div class="estimate" id="estimate"><strong>What could it earn?</strong><label>Hours booked a day: <span data-hours-label></span><input type="range" min="1" max="16" value="4" data-hours-range></label><label>Days a month: <span data-days-label></span><input type="range" min="1" max="30" value="20" data-days-range></label><p style="margin:0"><output></output> a month</p><p class="quiet small">For one bay, if it's booked this much. This is only an estimate.</p></div></section>
+  <section class="step" data-title="Review"><h2>Check and {{ 'save' if editing else 'publish' }}</h2><div class="review" id="review"></div></section>
+  <p id="send-status" class="notice error" role="alert" hidden></p>
+  <div class="step-nav"><button type="button" class="button plain" data-back>Back</button><button type="button" class="button" data-next>Continue</button><button class="button" data-submit>{{ 'Save changes' if editing else 'Publish listing' }}</button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/strip.js') }}"></script>
+<script src="{{ url_for('static', filename='js/steps.js') }}"></script>
+<script src="{{ url_for('static', filename='js/listing.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf, icon with context %}
+{% block title %}Book {{ s.title }} | ParkShare+{% endblock %}
+{% block main %}
+<div class="heading"><div><h1>Book your space</h1><p class="quiet"><a href="{{ url_for('routes.space', space_id=s.space_id) }}">{{ s.title }}</a>, {{ s.area }}</p></div></div>
+<div class="detail">
+  <form method="post" id="quote" class="card" data-steps data-busy="Holding your space" data-quote="{{ url_for('routes.api_quote', space_id=s.space_id) }}">{{ csrf() }}
+    <section class="step" data-title="Date and time"><h2>When do you need it?</h2>
+      <div class="pair dates"><label>Arrive<input type="datetime-local" name="start" step="1800" value="{{ filters.start }}" required></label><label>Leave<input type="datetime-local" name="end" step="1800" value="{{ filters.end }}" required></label></div>
+      <div class="chips" data-durations><span class="quiet small">Stay for</span>{% for h, l in ((1, '1 hour'), (2, '2 hours'), (4, '4 hours'), (9, 'Work day')) %}<button type="button" class="chip" data-hours="{{ h }}">{{ l }}</button>{% endfor %}</div>
+      <p data-problem role="alert"></p></section>
+    <section class="step" data-title="Vehicle"><h2>What are you parking?</h2>
+      <div class="pair"><label>Vehicle<select name="vehicle">{% for v, label in vehicle_labels.items() %}<option value="{{ v }}" {{ 'selected' if v == filters.vehicle }}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Vehicle number<input name="plate" value="{{ plate }}" maxlength="15" placeholder="TN 09 AB 1234" autocapitalize="characters" pattern="\s*([A-Za-z]{2}[\s\-]*\d{1,2}[\s\-]*([A-Za-z][\s\-]*){0,3}\d{4}|\d{2}[\s\-]*[Bb][Hh][\s\-]*\d{4}[\s\-]*[A-Za-z]{1,2})\s*" title="As on the number plate, like TN 09 AB 1234" required></label></div>
+      <p class="quiet">The owner uses the number to recognise your vehicle.</p></section>
+    <section class="step" data-title="Review"><h2>Check your booking</h2>
+      <dl class="lines"><div><dt>Space</dt><dd>{{ s.title }}</dd></div><div><dt>Address</dt><dd>{{ s.address }}</dd></div><div><dt>Arrive</dt><dd data-show="start"></dd></div><div><dt>Leave</dt><dd data-show="end"></dd></div><div><dt>Vehicle</dt><dd data-show="vehicle"></dd></div></dl>
+      {% if s.notes %}<p class="notice" style="margin:0">From the owner: {{ s.notes }}</p>{% endif %}
+      <label>Coupon <span class="quiet">(optional, for online payment)</span><input name="coupon" value="{{ coupon }}" maxlength="20" autocapitalize="characters" autocomplete="off"></label>
+      <p class="quiet">Free to cancel up to {{ policy.FREE_CANCEL_HOURS }} hours before you arrive. Your space is held for {{ policy.HOLD_MINUTES }} minutes while you pay.</p></section>
+    <div class="step-nav"><button type="button" class="button plain" data-back>Back</button><button type="button" class="button" data-next>Continue</button><button class="button" data-submit>Continue to payment</button></div>
+  </form>
+  <aside class="card panel"><h2 style="margin:0">Price</h2><div data-breakdown aria-live="polite"></div></aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/strip.js') }}"></script>
+<script src="{{ url_for('static', filename='js/quote.js') }}"></script>
+<script src="{{ url_for('static', filename='js/steps.js') }}"></script>
+{% endblock %}

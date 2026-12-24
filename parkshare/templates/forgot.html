@@ -1,0 +1,18 @@
+{% extends "gate.html" %}
+{% from 'macros.html' import csrf with context %}
+{% block title %}Reset your password | ParkShare+{% endblock %}
+{% block form %}
+{% if sent %}
+<h1>Check your email</h1>
+<p>If that address has an account, we've sent a link to choose a new password. It works for 30 minutes.</p>
+{% if not real_email %}<p class="notice wait">Email isn't set up on this server. The message is saved in the project's outbox folder.</p>{% endif %}
+<p><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+{% else %}
+<h1>Reset your password</h1>
+<p class="quiet">Enter your email and we'll send you a link.</p>
+<form method="post" class="stack" data-busy="Sending">{{ csrf() }}
+  <label>Email<input type="email" name="email" autocomplete="email" required autofocus></label>
+  <button class="button wide">Send the link</button></form>
+<p><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+{% endif %}
+{% endblock %}

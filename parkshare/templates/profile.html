@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf, password with context %}
+{% block title %}Profile | ParkShare+{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block main %}
+<div class="heading"><h1>Profile</h1></div>
+<div class="stackgap">
+<section class="card"><h2>Your details</h2><form method="post" class="stack" data-busy="Saving">{{ csrf() }}
+  <label>Name<input name="name" value="{{ current_user.name }}" maxlength="80" autocomplete="name" required></label>
+  <label>Email<input value="{{ current_user.email }}" readonly></label>
+  <label>Phone<input name="phone" type="tel" value="{{ current_user.phone or '' }}" maxlength="16" autocomplete="tel"></label>
+  <p class="quiet">Your number is shared only with the owner or driver on the other side of a booking.</p>
+  <button class="button" style="justify-self:start">Save changes</button></form></section>
+<section class="card"><h2>Password</h2><form method="post" class="stack" action="{{ url_for('account.change_password') }}" data-busy="Saving">{{ csrf() }}
+  {{ password('current', 'Current password', 'current-password') }}{{ password('password', 'New password (8 characters or more)', 'new-password', 8) }}{{ password('again', 'New password again', 'new-password', 8) }}
+  <button class="button" style="justify-self:start">Change password</button></form></section>
+</div>
+{% endblock %}

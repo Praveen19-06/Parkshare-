@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf with context %}
+{% block title %}Help | ParkShare+{% endblock %}
+{% block main %}
+<div class="heading"><h1>Help</h1></div>
+<div class="columns"><section class="card"><h2>Common questions</h2>
+  <h3>How do I get in?</h3><p>Open the booking under My bookings. It has directions, the owner's number, any note from them and your pass.</p>
+  <h3>Can I cancel?</h3><p>Yes, until the booking starts. It's free up to {{ policy.FREE_CANCEL_HOURS }} hours before. After that, {{ policy.LATE_REFUND_PERCENT }}% of an online payment is refunded.</p>
+  <h3>I paid but my booking isn't confirmed</h3><p>Open the booking and choose "Check my payment". If the space was taken before your payment arrived, the money goes back to you.</p>
+  <h3>How do I check a driver in?</h3><p>Scan the QR code on their pass with your phone's camera while logged in, or use Check in under My rentals.</p></section>
+<div class="stackgap"><section class="card"><h2>Contact us</h2><form method="post" class="stack" data-busy="Sending">{{ csrf() }}
+  <label>About a booking <span class="quiet">(optional)</span><select name="booking_id"><option value="">No booking</option>{% for b in recent %}<option value="{{ b.booking_id }}" {{ 'selected' if request.args.get('booking') == b.booking_id|string }}>PS{{ b.booking_id }}, {{ b.title }}, {{ b.starts_at|day }}</option>{% endfor %}</select></label>
+  <label>What happened?<textarea name="message" rows="5" minlength="10" maxlength="1500" required></textarea></label><button class="button" style="justify-self:start">Send</button></form></section>
+{% if asked %}<section class="card"><h2>Your messages</h2><ul class="rows">{% for r in asked %}<li><div>{% if r.is_open %}<span class="tag wait">Waiting for a reply</span>{% else %}<span class="tag ok">Answered</span>{% endif %}<p style="margin-top:.5rem">{{ r.message }}</p>{% if r.reply %}<p><strong>Reply:</strong> {{ r.reply }}</p>{% endif %}</div></li>{% endfor %}</ul></section>{% endif %}</div></div>
+{% endblock %}

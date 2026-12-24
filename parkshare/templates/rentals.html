@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf, icon, daybox, when, status_tag, pay_status, pages with context %}
+{% block title %}My rentals | ParkShare+{% endblock %}
+{% block main %}
+<div class="heading"><div><h1>My rentals</h1><p class="quiet">Drivers who have booked your spaces. Scan a driver's pass to check them in.</p></div></div>
+<nav class="tabs" aria-label="Show">{% for key, label in (('upcoming', 'Current and upcoming'), ('completed', 'Completed'), ('cancelled', 'Cancelled')) %}<a href="?show={{ key }}" {% if show == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<div class="card"><ul class="rows">{% for b in bookings %}<li><div class="person">{{ daybox(b.starts_at) }}<div><strong>{{ b.title }}</strong> {{ status_tag(b, at) }}<br><span class="quiet">{{ when(b) }}</span><br><span class="plate">{{ b.vehicle_number }}</span> {{ b.driver }}{% if b.driver_phone and b.status == 'confirmed' %}, <a href="tel:{{ b.driver_phone|replace(' ', '') }}">{{ b.driver_phone }}</a>{% endif %}</div></div>
+  <div class="right"><strong>{{ b.owner_amount|rupees }}</strong><br><span class="quiet">{{ pay_status(b) }}{% if b.checked_in_at %}. Checked in{% endif %}</span>
+  {% if b.status == 'confirmed' and b.ends_at > at %}<div class="actions" style="margin-top:.5rem">{% if not b.checked_in_at %}<a class="button plain tiny" href="{{ url_for('trips.check_pass', token=b.pass_token) }}">Check in</a>{% endif %}{% if b.starts_at > at %}<form method="post" action="{{ url_for('trips.cancel', booking_id=b.booking_id) }}" data-confirm="Cancel this booking? {{ b.driver }} will be told{{ ' and fully refunded' if b.pay_method == 'online' }}.">{{ csrf() }}<button class="button danger tiny">Cancel</button></form>{% endif %}</div>{% endif %}</div></li>
+  {% else %}<li class="empty">{{ icon('calendar') }}<h2>Nothing here yet</h2><p>Bookings for your spaces will appear here.</p></li>{% endfor %}</ul></div>
+{{ pages(page, more) }}
+{% endblock %}

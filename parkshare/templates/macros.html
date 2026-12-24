@@ -1,0 +1,64 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro icon(name, extra='') %}<svg class="icon {{ extra }}" aria-hidden="true"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"></use></svg>{% endmacro %}
+
+{% macro times(name, chosen, first=0) %}
+<select name="{{ name }}" id="{{ name }}">
+  {% for m in range(first, 1441, 30) %}<option value="{{ m }}" {{ 'selected' if m == chosen }}>{{ m|minute }}</option>{% endfor %}
+</select>
+{% endmacro %}
+
+{% macro choices(name, chosen, options) %}
+<select name="{{ name }}">{% for value, label in options %}<option value="{{ value }}" {{ 'selected' if value == chosen }}>{{ label }}</option>{% endfor %}</select>
+{% endmacro %}
+
+{% macro password(name, label, complete, min=0) %}
+<label>{{ label }}<span class="password"><input type="password" name="{{ name }}" autocomplete="{{ complete }}" maxlength="200" {% if min %}minlength="{{ min }}"{% endif %} required><button type="button" aria-label="Show password" aria-pressed="false">{{ icon('eye') }}</button></span></label>
+{% endmacro %}
+
+{% macro status_tag(b, at) %}
+{%- if b.status == 'cancelled' %}<span class="tag bad">Cancelled</span>
+{%- elif b.status == 'expired' %}<span class="tag">Not paid in time</span>
+{%- elif b.status == 'pending' %}<span class="tag wait">Waiting for payment</span>
+{%- elif b.ends_at <= at %}<span class="tag">Completed</span>
+{%- elif b.starts_at <= at %}<span class="tag ok">Happening now</span>
+{%- else %}<span class="tag info">Confirmed</span>{% endif -%}
+{% endmacro %}
+
+{% macro pay_status(b) %}
+{%- if b.payment_status == 'refunded' %}{{ b.refund_amount|rupees if b.refund_amount else 'Payment' }} refunded
+{%- elif b.payment_status == 'refund_pending' %}Refund on its way
+{%- elif b.payment_status == 'paid' %}Paid online
+{%- elif b.status in ('pending', 'expired') %}Not paid
+{%- elif b.status == 'cancelled' %}Nothing charged
+{%- else %}Pay on arrival{% endif -%}
+{% endmacro %}
+
+{% macro when(b) %}{{ b.starts_at|day }}, {{ b.starts_at|clock }} to {% if b.ends_at.date() != b.starts_at.date() %}{{ b.ends_at|day }}, {% endif %}{{ b.ends_at|clock }}{% endmacro %}
+
+{% macro daybox(moment) %}<span class="daybox">{{ moment.strftime('%a') }}<b>{{ moment.day }}</b>{{ moment.strftime('%b') }}</span>{% endmacro %}
+
+{% macro photo(filename, title, kind) %}
+{% if filename %}<img src="{{ url_for('routes.photo', name=filename) }}" alt="{{ title }}" loading="lazy">{% else %}{{ icon('car') }}<span>{{ type_labels[kind] }}, no photo yet</span>{% endif %}
+{% endmacro %}
+
+{% macro rating(s) %}{% if s.rating %}{{ icon('star', 'star') }} {{ s.rating }} ({{ s.rating_count }}){% else %}No reviews yet{% endif %}{% endmacro %}
+
+{% macro heart(space_id, saved) %}<button type="button" class="round save" data-save="{{ space_id }}" aria-pressed="{{ 'true' if saved else 'false' }}" aria-label="Save to favourites">{{ icon('heart') }}</button>{% endmacro %}
+
+{% macro pages(page, more) %}
+{% if page > 1 or more %}<div class="pages">
+  <span>{% if page > 1 %}<a class="button plain tiny" href="?{{ {'show': request.args.get('show', ''), 'page': page - 1}|urlencode }}">Newer</a>{% endif %}</span>
+  <span>{% if more %}<a class="button plain tiny" href="?{{ {'show': request.args.get('show', ''), 'page': page + 1}|urlencode }}">Older</a>{% endif %}</span></div>{% endif %}
+{% endmacro %}
+
+{# A row of bays seen from above. `free` is the bay left open. #}
+{% macro lot(free, mark, line, fill, spot, ink) %}
+<svg class="lot" viewBox="0 0 420 120" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+  {% for i in range(6) %}{% set x = 4 + i * 69 %}
+  <path d="M{{ x }} 114V8M{{ x + 69 }} 114V8" stroke="{{ line }}" stroke-width="3" fill="none"/>
+  {% if i == free %}<rect x="{{ x + 7 }}" y="12" width="55" height="98" rx="8" fill="{{ spot }}"/><text x="{{ x + 34.5 }}" y="77" text-anchor="middle" font-family="Overpass, sans-serif" font-weight="800" font-size="44" fill="{{ ink }}">{{ mark }}</text>
+  {% else %}<rect x="{{ x + 14 }}" y="{{ 18 + (i * 7) % 11 }}" width="41" height="80" rx="12" fill="{{ fill }}"/><path d="M{{ x + 20 }} {{ 44 + (i * 7) % 11 }}q14.5 -9 29 0M{{ x + 20 }} {{ 82 + (i * 7) % 11 }}q14.5 6 29 0" stroke="{{ line }}" stroke-width="3" fill="none"/>{% endif %}
+  {% endfor %}
+</svg>
+{% endmacro %}

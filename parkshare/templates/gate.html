@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from 'macros.html' import lot with context %}
+{% block body %}
+<div class="gate">
+  <aside class="gate-side">
+    <div><h2>Someone's empty space is your next parking spot.</h2><p>Book a private space in Chennai by the hour, or earn from one you aren't using.</p></div>
+    {{ lot(3, 'P', '#7ea6e0', '#0c3f8a', '#f6c417', '#10151c') }}
+  </aside>
+  <main class="gate-form" id="main"><div>
+    {% for kind, message in get_flashed_messages(with_categories=true) %}<p class="notice {{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">{{ message }}</p>{% endfor %}
+    {% block form %}{% endblock %}
+  </div></main>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon with context %}
+{% block title %}Your space is live | ParkShare+{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block main %}<div class="card empty"><span class="done-mark">{{ icon('check') }}</span><h1>Your space is live</h1><p>Drivers can now find and book {{ s.title }} in {{ s.area }}. We'll notify you when someone does.</p><p class="actions"><a class="button" href="{{ url_for('routes.space', space_id=s.space_id) }}">See your listing</a><a class="button plain" href="{{ url_for('owner.my_spaces') }}">My listings</a></p></div>{% endblock %}

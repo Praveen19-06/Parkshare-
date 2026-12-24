@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon with context %}
+{% block title %}Find parking in Chennai | ParkShare+{% endblock %}
+{% block width %}wide{% endblock %}
+{% block main %}
+<h1 style="margin-bottom:1rem">Find parking</h1>
+<form id="search" aria-label="Search">
+  <div class="card finder-bar">
+    <label class="where">Where<input id="where" list="areas" autocomplete="off" maxlength="100" placeholder="Area, street or landmark"><button type="button" id="locate" aria-label="Use my location" title="Use my location">{{ icon('locate') }}</button></label>
+    <datalist id="areas">{% for a in areas %}<option value="{{ a }}"></option>{% endfor %}</datalist>
+    <label>Arrive<input type="datetime-local" name="start" step="1800" required></label>
+    <label>Leave<input type="datetime-local" name="end" step="1800" required></label>
+    <label>Vehicle<select name="vehicle">{% for v, label in vehicle_labels.items() %}<option value="{{ v }}">{{ label }}</option>{% endfor %}</select></label>
+    <button class="button">{{ icon('search') }}Search</button>
+    <div class="finder-more"><div class="chips" data-durations><span class="quiet small">Stay for</span>{% for h, l in ((1, '1 hour'), (2, '2 hours'), (4, '4 hours'), (9, 'Work day')) %}<button type="button" class="chip" data-hours="{{ h }}">{{ l }}</button>{% endfor %}</div><span class="quiet small" id="duration"></span></div>
+  </div>
+  <details class="filters" id="more"><summary class="filter-row"><span class="button plain tiny">{{ icon('filter') }}Filters <span id="filter-count"></span></span>
+    <label>Sort by<select name="sort"><option value="recommended">Recommended</option><option value="price">Lowest price</option><option value="distance">Nearest first</option><option value="rating">Highest rated</option></select></label></summary>
+    <div class="card in">
+      <fieldset><legend>Must have</legend><div class="ticks-row">{% for f, label in feature_labels.items() %}<label class="tick"><input type="checkbox" name="features" value="{{ f }}"><span>{{ label }}</span></label>{% endfor %}</div></fieldset>
+      <fieldset><legend>Setting</legend><div class="ticks-row">{% for v, l in (('', 'Any'), ('indoor', 'Indoor'), ('outdoor', 'Outdoor')) %}<label class="tick"><input type="radio" name="setting" value="{{ v }}"><span>{{ l }}</span></label>{% endfor %}</div></fieldset>
+      <div class="trio"><label>Lowest ₹ an hour<input type="number" name="min_price" min="0" max="10000" step="any" placeholder="Any"></label><label>Highest ₹ an hour<input type="number" name="max_price" min="1" max="10000" step="any" placeholder="Any"></label>
+      <label>Distance<select name="max_km">{% for k in (1, 2, 3, 5, 10) %}<option value="{{ k }}">Within {{ k }} km</option>{% endfor %}</select></label></div>
+      <button type="button" class="link" id="clear" style="justify-self:start">Clear filters</button>
+    </div>
+  </details>
+</form>
+<p id="status" role="status" style="margin:1.1rem 0 0"></p>
+<div class="finder"><ol id="results" class="results"></ol><div class="map-side"><div id="map" class="map" aria-label="Map of results"></div></div></div>
+<button type="button" class="button ask-open" id="ask-open" aria-label="Ask the assistant">{{ icon('chat') }}Ask the assistant</button>
+<section class="card ask" id="ask" aria-label="Parking assistant" hidden>
+  <header><strong>Parking assistant</strong><span class="actions"><button type="button" class="link small" id="ask-reset">Start over</button><button type="button" class="round" id="ask-close" aria-label="Close">{{ icon('close') }}</button></span></header>
+  <div class="talk" id="talk" aria-live="polite"></div>
+  <form id="ask-form"><input id="ask-text" maxlength="500" autocomplete="off" placeholder="Covered spot near SRM tomorrow morning" aria-label="Your message" required><button class="button" aria-label="Send">{{ icon('arrow') }}</button></form>
+</section>
+<script type="application/json" id="page">{{ page|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='js/strip.js') }}"></script>
+<script src="{{ url_for('static', filename='js/find.js') }}"></script>
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+{% endblock %}

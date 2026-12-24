@@ -1,0 +1,10 @@
+[
+  {"name": "Follow-ups", "turns": [
+    {"say": "Find parking near SRM University for tomorrow morning", "tools": ["search_parking"], "filters": {"area": "Kattankulathur", "vehicle": "car"}, "hours": [9, 12]},
+    {"say": "Make it cheaper", "tools": ["search_parking"], "filters": {"area": "Kattankulathur", "vehicle": "car"}, "hours": [9, 12], "cheaper": true},
+    {"say": "Which option has CCTV?", "suggests": "cctv", "filters": {"area": "Kattankulathur", "vehicle": "car"}},
+    {"say": "Book the best one for me", "tools": ["prepare_booking"], "proposal": true}]},
+  {"name": "Tamil in Latin letters", "turns": [
+    {"say": "naalaikku T Nagar la covered car parking venum. Which is best and why?", "tools": ["search_parking"], "filters": {"area": "T Nagar"}, "features": ["covered"]}]},
+  {"name": "Own bookings", "turns": [{"say": "What bookings do I have coming up?", "tools": ["get_user_bookings"]}]}
+]

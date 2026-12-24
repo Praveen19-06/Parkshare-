@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, daybox, status_tag, pay_status, pages with context %}
+{% block title %}My bookings | ParkShare+{% endblock %}
+{% block main %}
+<div class="heading"><h1>My bookings</h1><a class="button" href="{{ url_for('routes.find') }}">Find parking</a></div>
+<nav class="tabs" aria-label="Show">{% for key, label in (('upcoming', 'Current and upcoming'), ('completed', 'Completed'), ('cancelled', 'Cancelled')) %}<a href="?show={{ key }}" {% if show == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<div class="card">{% for b in bookings %}
+  <a class="trip" href="{{ url_for('trips.show', booking_id=b.booking_id) }}">{{ daybox(b.starts_at) }}<span><strong>{{ b.title }}</strong><br><span class="quiet">{{ b.starts_at|clock }} to {{ b.ends_at|clock }}, {{ b.area }}<br>{{ b.total_price|rupees }}. {{ pay_status(b) }}{% if show == 'completed' and not b.stars %}. Leave a review{% endif %}</span></span>{{ status_tag(b, at) }}</a>
+  {% else %}<div class="empty">{{ icon('ticket') }}<h2>{{ {'upcoming': 'No upcoming bookings', 'completed': 'No completed bookings yet', 'cancelled': 'Nothing cancelled'}[show] }}</h2>{% if show == 'upcoming' %}<p>Find a space and its pass will appear here.</p>{% endif %}</div>{% endfor %}</div>
+{{ pages(page, more) }}
+{% endblock %}

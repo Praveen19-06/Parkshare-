@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}Something's wrong | ParkShare+{% endblock %}
+{% block width %}solo{% endblock %}
+{% block main %}<h1>{{ "Page not found" if code == 404 else "That didn't work" }}</h1><p>{{ message }}</p><p><a class="button" href="/">Go to the home page</a></p>{% endblock %}

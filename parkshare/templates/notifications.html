@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon with context %}
+{% block title %}Notifications | ParkShare+{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block main %}
+<div class="heading"><h1>Notifications</h1></div>
+<div class="card"><ul class="rows">{% for n in found %}<li><a class="row" href="{{ n.link or '#' }}"><strong>{{ n.title }}</strong>{% if not n.is_read %} <span class="tag info">New</span>{% endif %}<br>{{ n.body }}<br><span class="quiet small">{{ n.created_at|day }}, {{ n.created_at|clock }}</span></a></li>{% else %}<li class="empty">{{ icon('bell') }}<h2>You're all caught up</h2><p>Booking updates will appear here.</p></li>{% endfor %}</ul></div>
+{% endblock %}

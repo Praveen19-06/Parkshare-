@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf, icon, photo, rating, when with context %}
+{% block title %}My listings | ParkShare+{% endblock %}
+{% block main %}
+<div class="heading"><h1>My listings</h1><a class="button" href="{{ url_for('owner.edit_space') }}">List a space</a></div>
+{% if not mine %}<div class="card empty">{{ icon('list') }}<h2>Put your empty space to work</h2><p>If your space sits empty while you're out, other drivers can pay to use it. Listing takes a few minutes.</p><a class="button" href="{{ url_for('owner.edit_space') }}">List your space</a></div>
+{% else %}
+<dl class="card figures"><div><dt>Listings</dt><dd>{{ mine|length }}</dd></div><div><dt>Active</dt><dd>{{ mine|selectattr('is_active')|rejectattr('is_blocked')|list|length }}</dd></div><div><dt>Being paid for</dt><dd>{{ counts.pending }}</dd></div><div><dt>Confirmed</dt><dd>{{ counts.confirmed }}</dd></div><div><dt>Completed</dt><dd>{{ counts.completed }}</dd></div><div><dt>Cancelled</dt><dd>{{ counts.cancelled }}</dd></div><div><dt>Earned</dt><dd>{{ earned|rupees }}</dd></div></dl>
+<div class="grid" style="margin-bottom:1.5rem">{% for s in mine %}{% set p = performance.get(s.space_id) %}
+  <article class="card tile"><div class="photo">{{ photo(s.photo, s.title, s.parking_type) }}</div><div class="in">
+    <div>{% if s.is_blocked %}<span class="tag bad">Hidden by our team</span>{% elif s.is_active %}<span class="tag ok">Taking bookings</span>{% else %}<span class="tag wait">Paused</span>{% endif %}</div>
+    <h2><a href="{{ url_for('routes.space', space_id=s.space_id) }}">{{ s.title }}</a></h2><p class="meta"><span>{{ s.price_per_hour|rupees }} an hour</span><span>{{ s.capacity }} {{ 'bay' if s.capacity == 1 else 'bays' }}</span><span>{{ rating(s) }}</span></p>
+    <p style="margin:0">{% if p %}{{ p.bookings }} finished, {{ p.earned|rupees }} earned{% else %}<span class="quiet">No finished bookings yet</span>{% endif %}</p>
+    <div class="actions"><a class="button plain tiny" href="{{ url_for('owner.edit_space', space_id=s.space_id) }}">Edit</a><form method="post" action="{{ url_for('owner.toggle_space', space_id=s.space_id) }}">{{ csrf() }}<button class="button plain tiny">{{ 'Pause' if s.is_active else 'Resume' }}</button></form></div></div></article>{% endfor %}</div>
+<section class="card"><div class="heading"><h2>Next arrivals</h2><a href="{{ url_for('owner.rentals') }}">All rentals</a></div><ul class="rows">{% for b in guests %}<li><div><strong>{{ when(b) }}</strong><br><span class="quiet">{{ b.title }}</span></div><div><span class="plate">{{ b.vehicle_number }}</span> {{ b.driver }}</div></li>{% else %}<li class="quiet">No upcoming bookings.</li>{% endfor %}</ul></section>
+{% endif %}
+{% endblock %}

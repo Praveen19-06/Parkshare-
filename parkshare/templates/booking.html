@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf, icon, when, status_tag, pay_status with context %}
+{% block title %}Booking PS{{ b.booking_id }} | ParkShare+{% endblock %}
+{% block main %}
+{% set over = b.ends_at <= at %}
+<div class="heading"><div class="person">{% if new and b.status == 'confirmed' %}<span class="done-mark">{{ icon('check') }}</span>{% endif %}<div><h1>{{ "You're booked" if new and b.status == 'confirmed' else 'Booking PS' ~ b.booking_id }}</h1><p>{{ status_tag(b, at) }}</p></div></div>
+  {% if b.status == 'confirmed' %}<div class="actions no-print"><a class="button plain" href="{{ url_for('trips.download_pass', booking_id=b.booking_id) }}">{{ icon('download') }}Download pass</a><button type="button" class="button plain" data-print>Print</button></div>{% endif %}</div>
+<div class="card pass">
+  <div class="in"><div><h2>{{ b.title }}</h2><p class="quiet">{{ b.address }}</p></div>
+    <dl class="facts"><div><dt>Booking</dt><dd>PS{{ b.booking_id }}</dd></div><div><dt>Arrive</dt><dd>{{ b.starts_at|day }}, {{ b.starts_at|clock }}</dd></div><div><dt>Leave</dt><dd>{{ b.ends_at|day }}, {{ b.ends_at|clock }}</dd></div><div><dt>Vehicle</dt><dd><span class="plate">{{ b.vehicle_number }}</span></dd></div><div><dt>Payment</dt><dd>{{ pay_status(b) }}</dd></div><div><dt>Total</dt><dd>{{ b.total_price|rupees }}</dd></div></dl>
+    {% if b.notes and b.status == 'confirmed' %}<p><strong>From the owner:</strong> {{ b.notes }}</p>{% endif %}
+  </div>
+  {% if b.status == 'confirmed' %}<div class="code">{{ qr|safe }}<span class="small">{{ 'Checked in ' ~ (b.checked_in_at|clock) if b.checked_in_at else 'Show this to the owner' }}</span></div>{% endif %}
+</div>
+<div class="columns no-print" style="margin-top:1.25rem">
+  <div class="stackgap">
+    {% if over and b.status == 'confirmed' %}<section class="card"><h2>{{ 'Your review' if b.stars else 'How was it?' }}</h2>
+      {% if b.stars %}<p>{{ icon('star', 'star') }} {{ b.stars }}/5 {{ b.comment or '' }}</p>{% else %}
+      <form method="post" class="stack" action="{{ url_for('trips.rate', booking_id=b.booking_id) }}">{{ csrf() }}<fieldset><legend>Your rating</legend><div class="stars">{% for n in (5, 4, 3, 2, 1) %}<input type="radio" name="stars" id="star{{ n }}" value="{{ n }}" required><label for="star{{ n }}" aria-label="{{ n }} out of 5">{{ icon('star') }}</label>{% endfor %}</div></fieldset>
+        <label>Comment <span class="quiet">(optional)</span><textarea name="comment" maxlength="300" rows="3"></textarea></label><button class="button" style="justify-self:start">Post review</button></form>{% endif %}</section>{% endif %}
+    {% if b.status == 'confirmed' and not over %}<section class="card"><h2>Getting there</h2><p>{{ b.owner_name }}{% if b.owner_phone %}, <a href="tel:{{ b.owner_phone|replace(' ', '') }}">{{ b.owner_phone }}</a>{% else %} hasn't added a phone number{% endif %}</p><p><a class="button plain" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={{ b.latitude }},{{ b.longitude }}">{{ icon('pin') }}Get directions</a></p></section>{% endif %}
+    <section class="card"><h2>Need help?</h2><p>Tell us if something went wrong with this booking.</p><p><a class="button plain tiny" href="{{ url_for('account.support', booking=b.booking_id) }}">Report a problem</a></p></section>
+  </div>
+  <section class="card"><h2>Price</h2><dl class="lines"><div><dt>Parking</dt><dd>{{ b.parking_charge|rupees }}</dd></div>{% if b.discount %}<div><dt>Coupon {{ b.coupon_code }}</dt><dd>−{{ b.discount|rupees }}</dd></div>{% endif %}{% if b.platform_fee %}<div><dt>Online booking fee</dt><dd>{{ b.platform_fee|rupees }}</dd></div>{% endif %}{% if b.tax %}<div><dt>GST on the fee</dt><dd>{{ b.tax|rupees }}</dd></div>{% endif %}<div class="sum"><dt>Total</dt><dd>{{ b.total_price|rupees }}</dd></div>{% if b.refund_amount %}<div><dt>Refund</dt><dd>{{ b.refund_amount|rupees }}</dd></div>{% endif %}</dl>
+    {% if b.status == 'confirmed' and b.starts_at > at %}<form method="post" style="margin-top:1.25rem" action="{{ url_for('trips.cancel', booking_id=b.booking_id) }}" data-confirm="Cancel this booking?{% if b.pay_method == 'online' %} You'll get {{ refund|rupees }} back.{% endif %}">{{ csrf() }}<button class="button danger wide">Cancel booking</button></form>{% if b.pay_method == 'online' %}<p class="quiet small" style="margin-top:.6rem">Cancel now and {{ refund|rupees }} is refunded.</p>{% endif %}{% endif %}</section>
+</div>
+{% endblock %}

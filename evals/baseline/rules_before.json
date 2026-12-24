@@ -1,0 +1,279 @@
+{
+  "parser": "rules",
+  "exact": 20,
+  "total": 40,
+  "fields": {
+    "area": 40,
+    "start": 30,
+    "end": 27,
+    "max_price": 36,
+    "vehicle": 37,
+    "features": 38,
+    "sort": 38
+  },
+  "misses": [
+    {
+      "query": "park my Innova at Phoenix mall this evening",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-15T17:00",
+          "got": "2026-01-15T10:30"
+        },
+        "end": {
+          "want": "2026-01-15T21:00",
+          "got": "2026-01-15T12:30"
+        },
+        "vehicle": {
+          "want": "suv",
+          "got": "car"
+        }
+      }
+    },
+    {
+      "query": "somewhere my car won't bake in the sun, Mylapore",
+      "error": null,
+      "wrong": {
+        "features": {
+          "want": [
+            "covered"
+          ],
+          "got": []
+        }
+      }
+    },
+    {
+      "query": "where can I leave my activa near SRM till 4",
+      "error": null,
+      "wrong": {
+        "end": {
+          "want": "2026-01-15T16:00",
+          "got": "2026-01-15T12:30"
+        },
+        "vehicle": {
+          "want": "bike",
+          "got": "car"
+        }
+      }
+    },
+    {
+      "query": "naalaikku T Nagar la car parking, 11am to 2pm",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-16T11:00",
+          "got": "2026-01-15T11:00"
+        },
+        "end": {
+          "want": "2026-01-16T14:00",
+          "got": "2026-01-15T14:00"
+        }
+      }
+    },
+    {
+      "query": "innaikku evening Besant Nagar beach kitta parking iruka",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-15T17:00",
+          "got": "2026-01-15T10:30"
+        },
+        "end": {
+          "want": "2026-01-15T21:00",
+          "got": "2026-01-15T12:30"
+        }
+      }
+    },
+    {
+      "query": "overnight parking in Egmore with a watchman",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-15T21:00",
+          "got": "2026-01-15T10:30"
+        },
+        "end": {
+          "want": "2026-01-16T07:00",
+          "got": "2026-01-15T12:30"
+        }
+      }
+    },
+    {
+      "query": "I have 200 rupees for 4 hours in Nungambakkam",
+      "error": null,
+      "wrong": {
+        "max_price": {
+          "want": 50.0,
+          "got": null
+        }
+      }
+    },
+    {
+      "query": "total budget 90 rupees, 3 hours, Vadapalani tomorrow 10am",
+      "error": null,
+      "wrong": {
+        "max_price": {
+          "want": 30.0,
+          "got": null
+        },
+        "sort": {
+          "want": "distance",
+          "got": "price"
+        }
+      }
+    },
+    {
+      "query": "thiruvanmiyur tomorrow morning",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-16T09:00",
+          "got": "2026-01-15T10:30"
+        },
+        "end": {
+          "want": "2026-01-16T12:00",
+          "got": "2026-01-15T12:30"
+        }
+      }
+    },
+    {
+      "query": "half past six tomorrow evening for two hours, Perungudi",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-16T18:30",
+          "got": "2026-01-15T10:30"
+        },
+        "end": {
+          "want": "2026-01-16T20:30",
+          "got": "2026-01-15T12:30"
+        }
+      }
+    },
+    {
+      "query": "shopping at Pondy Bazaar, need basement parking for a Scorpio",
+      "error": null,
+      "wrong": {
+        "vehicle": {
+          "want": "suv",
+          "got": "car"
+        }
+      }
+    },
+    {
+      "query": "not too fussy, just the lowest price in Pallavaram",
+      "error": null,
+      "wrong": {
+        "sort": {
+          "want": "price",
+          "got": "distance"
+        }
+      }
+    },
+    {
+      "query": "Medavakkam for 90 minutes",
+      "error": null,
+      "wrong": {
+        "end": {
+          "want": "2026-01-15T12:00",
+          "got": "2026-01-15T12:30"
+        }
+      }
+    },
+    {
+      "query": "dropping my car in Guduvanchery from noon to 3",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-15T12:00",
+          "got": "2026-01-15T10:30"
+        },
+        "end": {
+          "want": "2026-01-15T15:00",
+          "got": "2026-01-15T12:30"
+        }
+      }
+    },
+    {
+      "query": "two wheeler parking Urapakkam rs 10 max",
+      "error": null,
+      "wrong": {
+        "max_price": {
+          "want": 10.0,
+          "got": null
+        }
+      }
+    },
+    {
+      "query": "Velachery not more than ₹35 an hour, day after tomorrow 2pm to 4pm",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-17T14:00",
+          "got": "2026-01-16T14:00"
+        },
+        "end": {
+          "want": "2026-01-17T16:00",
+          "got": "2026-01-16T16:00"
+        },
+        "max_price": {
+          "want": 35.0,
+          "got": null
+        }
+      }
+    },
+    {
+      "query": "T Nagar, no need for covered, just cctv",
+      "error": null,
+      "wrong": {
+        "features": {
+          "want": [
+            "cctv"
+          ],
+          "got": [
+            "covered",
+            "cctv"
+          ]
+        }
+      }
+    },
+    {
+      "query": "bike, adayar, tmrw 5-7pm",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-16T17:00",
+          "got": "2026-01-15T17:00"
+        },
+        "end": {
+          "want": "2026-01-16T19:00",
+          "got": "2026-01-15T19:00"
+        }
+      }
+    },
+    {
+      "query": "Marina Beach at 5 tomorrow morning for a sunrise walk, 2 hours",
+      "error": null,
+      "wrong": {
+        "start": {
+          "want": "2026-01-16T05:00",
+          "got": "2026-01-15T10:30"
+        },
+        "end": {
+          "want": "2026-01-16T07:00",
+          "got": "2026-01-15T12:30"
+        }
+      }
+    },
+    {
+      "query": "Sholinganallur office parking tomorrow 9 to 6",
+      "error": null,
+      "wrong": {
+        "end": {
+          "want": "2026-01-16T18:00",
+          "got": "2026-01-17T06:00"
+        }
+      }
+    }
+  ]
+}

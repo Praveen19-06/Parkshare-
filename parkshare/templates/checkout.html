@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf, icon, when with context %}
+{% block title %}Checkout | ParkShare+{% endblock %}
+{% block main %}
+{% if b.status == 'expired' %}
+<div class="card empty">{{ icon('clock') }}<h2>Your time to pay ran out</h2><p>The space was held for {{ policy.HOLD_MINUTES }} minutes and has been released. If money left your account, use the button below and we'll confirm it or send it back.</p>
+  <p class="actions"><a class="button" href="{{ url_for('trips.book', space_id=b.space_id, start=b.starts_at.isoformat(), end=b.ends_at.isoformat(), vehicle=b.vehicle_type) }}">Book again</a>{% if b.payment_status %}<button class="button plain" type="button" id="check" data-url="{{ url_for('trips.check', booking_id=b.booking_id) }}">Check my payment</button>{% endif %}</p><p id="pay-status" role="status"></p></div>
+{% else %}
+<div class="heading"><div><h1>Checkout</h1><p class="quiet">We're holding this space for you for <span class="timer" id="timer" data-seconds="{{ seconds }}"></span></p></div></div>
+<div class="detail">
+  <section class="card pay"><h2 style="margin:0">How would you like to pay?</h2>
+    <div class="pay-option"><div class="between"><h3>Pay online</h3><strong>{{ b.total_price|rupees }}</strong></div>
+      {% if online %}<p class="quiet">UPI, credit and debit cards, net banking and wallets, through Razorpay.{% if test_mode %} This site is in test mode, so no real money moves.{% endif %}</p>
+      <button type="button" class="button" id="pay" data-order="{{ url_for('trips.create_order', booking_id=b.booking_id) }}" data-verify="{{ url_for('trips.verify', booking_id=b.booking_id) }}" data-check="{{ url_for('trips.check', booking_id=b.booking_id) }}">Pay {{ b.total_price|rupees }}</button>
+      {% if b.payment_status %}<button class="link" type="button" id="check" data-url="{{ url_for('trips.check', booking_id=b.booking_id) }}">Already paid? Check my payment</button>{% endif %}
+      {% else %}<p class="quiet">Online payment isn't switched on for this site yet. You can still book and pay the owner in person.</p>{% endif %}
+      <p id="pay-status" role="status"></p></div>
+    <div class="pay-option"><div class="between"><h3>Pay on arrival</h3><strong>{{ b.parking_charge|rupees }}</strong></div>
+      <p class="quiet">Pay {{ b.owner_name }} directly when you get there. No online fee, and coupons don't apply.</p>
+      <form method="post" action="{{ url_for('trips.pay_on_arrival', booking_id=b.booking_id) }}" data-busy="Confirming">{{ csrf() }}<button class="button {{ 'plain' if online }}">Confirm and pay on arrival</button></form></div>
+    <form method="post" action="{{ url_for('trips.cancel', booking_id=b.booking_id) }}">{{ csrf() }}<button class="link">Don't book, release this space</button></form>
+  </section>
+  <aside class="card panel"><h2 style="margin:0">Your booking</h2>
+    <p><strong>{{ b.title }}</strong><br><span class="quiet">{{ b.address }}</span></p><p>{{ when(b) }}<br><span class="plate" style="margin-top:.5rem">{{ b.vehicle_number }}</span> {{ vehicle_labels[b.vehicle_type] }}</p>
+    <dl class="lines"><div><dt>Parking</dt><dd>{{ b.parking_charge|rupees }}</dd></div>{% if b.discount %}<div><dt>Coupon {{ b.coupon_code }}</dt><dd>−{{ b.discount|rupees }}</dd></div>{% endif %}<div><dt>Online booking fee</dt><dd>{{ b.platform_fee|rupees }}</dd></div>{% if b.tax %}<div><dt>GST on the fee</dt><dd>{{ b.tax|rupees }}</dd></div>{% endif %}<div class="sum"><dt>Online total</dt><dd>{{ b.total_price|rupees }}</dd></div></dl></aside>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if online %}<script src="https://checkout.razorpay.com/v1/checkout.js"></script>{% endif %}<script src="{{ url_for('static', filename='js/checkout.js') }}"></script>{% endblock %}

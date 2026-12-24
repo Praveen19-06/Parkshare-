@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, lot with context %}
+{% block title %}ParkShare+ | Private parking in Chennai by the hour{% endblock %}
+{% block width %}home{% endblock %}
+{% block main %}
+<section class="hero"><div class="in">
+  <h1>Park in someone's empty space</h1>
+  <p>Book a private driveway, garage or bay in Chennai by the hour. Pay online or when you arrive.</p>
+  <form class="card hero-search" action="{{ url_for('routes.find') }}" id="home-search" aria-label="Find parking">
+    <label class="where">Where are you going?<input name="q" list="areas" autocomplete="off" maxlength="100" placeholder="Area, street or landmark"></label>
+    <datalist id="areas">{% for a in areas %}<option value="{{ a }}"></option>{% endfor %}</datalist>
+    <label>Arrive<input type="datetime-local" name="start" step="1800" value="{{ start.isoformat(timespec='minutes') }}" required></label>
+    <label>Leave<input type="datetime-local" name="end" step="1800" value="{{ end.isoformat(timespec='minutes') }}" required></label>
+    <label>Vehicle<select name="vehicle">{% for v, label in vehicle_labels.items() %}<option value="{{ v }}" {{ 'selected' if v == 'car' }}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="button">{{ icon('search') }}Find parking</button>
+  </form>
+  {{ lot(3, 'P', '#5f8fd6', '#0c3f8a', '#f6c417', '#10151c') }}
+</div></section>
+
+{% if places %}<section class="band"><div class="in">
+  <h2>Where you can park</h2>
+  <ul class="places">{% for p in places %}<li><a href="{{ url_for('routes.find', area=p.area) }}"><strong>{{ p.area }}</strong><span class="quiet">{{ p.spaces }} {{ 'space' if p.spaces == 1 else 'spaces' }} from {{ p.cheapest|rupees }} an hour</span></a></li>{% endfor %}</ul>
+</div></section>{% endif %}
+
+<section class="band tinted"><div class="in halves">
+  <div><h2>Or just say what you need</h2>
+    <p>The parking assistant understands plain English and Tamil typed in English letters. You can follow up with “make it cheaper” or “which one has CCTV?”</p>
+    <form class="say-it" action="{{ url_for('routes.find') }}"><input name="ask" maxlength="500" autocomplete="off" required aria-label="What you need" placeholder="Covered spot in Adyar tomorrow evening"><button class="button">Ask</button></form></div>
+  <div><h3>Try one of these</h3><ul class="examples">{% for text in ('Covered parking in T Nagar tomorrow 6 to 9pm', 'Cheapest two-wheeler spot near Guindy', 'naalaikku evening Velachery la car parking venum') %}<li><a href="{{ url_for('routes.find', ask=text) }}">{{ icon('chat') }}{{ text }}</a></li>{% endfor %}</ul></div>
+</div></section>
+
+<section class="band" id="how"><div class="in">
+  <h2>How it works</h2>
+  <div class="halves">
+    <div><h3>If you need parking</h3><ol class="steps-list"><li><strong>Search</strong> by place, time and vehicle. You only see spaces free for your whole stay.</li><li><strong>Book</strong> and pay online, or pay the owner when you arrive.</li><li><strong>Park.</strong> Your pass has a QR code, directions and the owner's number.</li></ol></div>
+    <div><h3>If you have a space</h3><ol class="steps-list"><li><strong>List it</strong> with photos, a map pin and what it offers.</li><li><strong>Set your hours and price.</strong> Close any day you need it yourself.</li><li><strong>Check drivers in</strong> by scanning their pass, and follow your earnings.</li></ol></div>
+  </div>
+</div></section>
+
+<section class="owner-band"><div class="in halves">
+  <div><h2>Own a space that sits empty?</h2><p>List it for free. You choose the price, the days and the hours, and you can pause it at any time.</p><a class="button" href="{{ url_for('owner.edit_space') }}">List your space {{ icon('arrow') }}</a></div>
+  {{ lot(4, '₹', '#b98f00', '#d9a900', '#10151c', '#f6c417') }}
+</div></section>
+
+<section class="band" id="questions"><div class="in">
+  <h2>Common questions</h2>
+  <div class="questions">
+    <details><summary>Can I cancel a booking?</summary><p>Yes, until it starts. It's free up to {{ policy.FREE_CANCEL_HOURS }} hours before. After that, {{ policy.LATE_REFUND_PERCENT }}% of an online payment is refunded.</p></details>
+    <details><summary>What if the owner cancels?</summary><p>You get back everything you paid online.</p></details>
+    <details><summary>Could two people book the same bay?</summary><p>No. The site checks the space again at the moment you book, one driver at a time.</p></details>
+    <details><summary>Who can see my phone number?</summary><p>Only the owner of a space you have booked, or a driver who has booked yours.</p></details>
+  </div>
+</div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

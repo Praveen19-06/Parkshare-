@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, pages with context %}
+{% block title %}Earnings | ParkShare+{% endblock %}
+{% block main %}
+<div class="heading"><h1>Earnings</h1></div>
+<dl class="card figures"><div><dt>Earned so far</dt><dd>{{ totals.earned|rupees }}</dd></div><div><dt>Paid online</dt><dd>{{ totals.online|rupees }}</dd></div><div><dt>Collected on arrival</dt><dd>{{ (totals.earned - totals.online)|rupees }}</dd></div><div><dt>From upcoming bookings</dt><dd>{{ ahead|rupees }}</dd></div></dl>
+<section class="card" style="margin-bottom:1.25rem"><h2>Last six months</h2>
+  {% if top %}<div class="chart" role="img" aria-label="{% for c in chart %}{{ c.label }} {{ c.total|rupees }}. {% endfor %}">{% for c in chart %}<div><b>{{ c.total|rupees }}</b><i style="height:{{ (c.total / top * 9)|round(2) }}rem"></i><span class="quiet">{{ c.label }}</span></div>{% endfor %}</div>{% else %}<p class="quiet">Your monthly earnings will show here after your first finished booking.</p>{% endif %}</section>
+<section class="card"><h2>Transactions</h2>{% if bookings %}<div class="scroll"><table><thead><tr><th>Date</th><th>Booking</th><th>Space</th><th>How</th><th class="right">You earned</th></tr></thead><tbody>{% for b in bookings %}<tr><td class="nowrap">{{ b.starts_at.strftime('%d %b %Y') }}</td><td>PS{{ b.booking_id }}</td><td>{{ b.title }}{% if b.status == 'cancelled' %} <span class="tag">Late cancellation</span>{% endif %}</td><td class="nowrap">{{ 'Online' if b.pay_method == 'online' else 'On arrival' }}</td><td class="right">{{ b.owner_amount|rupees }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="quiet">No finished bookings yet.</p>{% endif %}</section>
+{{ pages(page, more) }}
+<p class="quiet small" style="margin-top:1.25rem">Online payments are collected by ParkShare+. This version doesn't send them to owners' bank accounts automatically.</p>
+{% endblock %}

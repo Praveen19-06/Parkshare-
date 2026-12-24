@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from 'macros.html' import csrf, icon, when, status_tag, pay_status with context %}
+{% block title %}Check a pass | ParkShare+{% endblock %}
+{% block width %}narrow{% endblock %}
+{% block main %}
+<div class="card stackgap"><p class="notice {{ 'ok' if valid else 'error' }}" style="margin:0">{{ 'This pass is valid' if valid else 'This pass is not valid now' }}</p>
+  <div><h1><span class="plate">{{ b.vehicle_number }}</span></h1><p style="margin-top:.75rem">{{ status_tag(b, at) }}</p></div>
+  <dl class="lines"><div><dt>Booking</dt><dd>PS{{ b.booking_id }}</dd></div><div><dt>Space</dt><dd>{{ b.title }}</dd></div><div><dt>Time</dt><dd>{{ when(b) }}</dd></div><div><dt>Driver</dt><dd>{{ b.driver_name }}</dd></div><div><dt>Payment</dt><dd>{{ pay_status(b) }}{% if b.pay_method == 'arrival' and valid and is_owner %}. Collect {{ b.total_price|rupees }}{% endif %}</dd></div>{% if b.checked_in_at %}<div><dt>Checked in</dt><dd>{{ b.checked_in_at|day }}, {{ b.checked_in_at|clock }}</dd></div>{% endif %}</dl>
+  {% if is_owner and valid and not b.checked_in_at %}<form method="post">{{ csrf() }}<button class="button">Check driver in</button></form>{% endif %}</div>
+{% endblock %}
